@@ -63,26 +63,34 @@ CREATE TRIGGER trigger_auto_link_enrollments
   FOR EACH ROW
   EXECUTE FUNCTION public.auto_link_enrollments_on_profile();
 
--- 6. Trigger automático: cuando el admin inscribe a un estudiante manualmente, si el correo ya pertenece a un perfil, asociar su user_id de inmediato
+-- 6. Trigger automático (AFTER INSERT): cuando se registra una inscripción sin user_id y el correo pertenece a un perfil, asociar su user_id sin chocar con el RLS de inserción
 CREATE OR REPLACE FUNCTION public.auto_link_user_on_enrollment_insert()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+DECLARE
+  v_profile_id uuid;
 BEGIN
   IF NEW.user_id IS NULL AND NEW.email IS NOT NULL AND NEW.email <> '' THEN
-    SELECT id INTO NEW.user_id
+    SELECT id INTO v_profile_id
     FROM public.profiles
     WHERE LOWER(email) = LOWER(NEW.email)
     LIMIT 1;
+
+    IF v_profile_id IS NOT NULL THEN
+      UPDATE public.course_enrollments
+      SET user_id = v_profile_id
+      WHERE id = NEW.id AND user_id IS NULL;
+    END IF;
   END IF;
-  RETURN NEW;
+  RETURN NULL;
 END;
 $$;
 
 DROP TRIGGER IF EXISTS trigger_auto_link_user_on_enrollment ON public.course_enrollments;
 CREATE TRIGGER trigger_auto_link_user_on_enrollment
-  BEFORE INSERT ON public.course_enrollments
+  AFTER INSERT ON public.course_enrollments
   FOR EACH ROW
   EXECUTE FUNCTION public.auto_link_user_on_enrollment_insert();

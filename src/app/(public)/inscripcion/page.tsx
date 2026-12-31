@@ -4,6 +4,8 @@ import { EnrollmentBanner } from "@/components/features/enrollment/EnrollmentBan
 import { EnrollmentForm } from "@/components/features/enrollment/EnrollmentForm";
 import { createServerClient } from "@/services/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Inscripción | Fundación Principio & Fin",
   description: "Inscríbete en nuestros cursos y talleres. Únete a nuestra comunidad de aprendizaje.",
