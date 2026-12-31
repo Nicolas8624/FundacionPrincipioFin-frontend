@@ -84,8 +84,8 @@ export function EnrollmentControls({ courses, currentQuery, currentCourse, curre
           >
             <option value="">Todos los estados</option>
             <option value="pendiente">Pendiente</option>
-            <option value="confirmada">Aprobada (Confirmada)</option>
-            <option value="lista_espera">Lista de Espera</option>
+            <option value="confirmada">Confirmada</option>
+            <option value="aprobada">Aprobada</option>
             <option value="rechazada">Rechazada</option>
             <option value="cancelada">Cancelada</option>
             <option value="completada">Completada</option>

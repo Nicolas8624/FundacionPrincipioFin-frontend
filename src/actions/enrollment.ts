@@ -93,6 +93,17 @@ function normalizeDocumentType(rawType: string): string {
   return "CC";
 }
 
+function isMissingEnrollmentColumnError(error: any): boolean {
+  const code = String(error?.code || "");
+  const msg = `${error?.message || ""} ${error?.details || ""} ${error?.hint || ""}`.toLowerCase();
+  const mentionsOptionalColumn = msg.includes("birth_date") || msg.includes("guardian_name");
+  return (
+    (code === "PGRST204" && mentionsOptionalColumn) ||
+    (code === "42703" && mentionsOptionalColumn) ||
+    (mentionsOptionalColumn && (msg.includes("schema cache") || msg.includes("does not exist") || msg.includes("column")))
+  );
+}
+
 export async function submitEnrollment(formData: FormData) {
   try {
     const supabase = await createClient();
@@ -262,9 +273,28 @@ export async function submitEnrollment(formData: FormData) {
       }
     }
 
-    const { error } = await insertClient
+    let { error } = await insertClient
       .from("course_enrollments")
       .insert([insertPayload]);
+
+    // Fallback seguro si las columnas opcionales (birth_date / guardian_name) aún no existen en Supabase
+    if (error && isMissingEnrollmentColumnError(error)) {
+      const fallbackPayload: Record<string, any> = { ...insertPayload };
+      delete fallbackPayload.birth_date;
+      delete fallbackPayload.guardian_name;
+
+      const extraNotes: string[] = [];
+      if (birth_date) extraNotes.push(`Fecha nacimiento: ${birth_date}`);
+      if (guardian_name) extraNotes.push(`Acudiente: ${guardian_name}`);
+      if (extraNotes.length > 0) {
+        fallbackPayload.admin_notes = extraNotes.join(" | ");
+      }
+
+      const retryResult = await insertClient
+        .from("course_enrollments")
+        .insert([fallbackPayload]);
+      error = retryResult.error;
+    }
 
     if (error) {
       console.error("Error al insertar inscripción en Supabase:", error);

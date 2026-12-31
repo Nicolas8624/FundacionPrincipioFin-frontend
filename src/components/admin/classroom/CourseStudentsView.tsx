@@ -99,11 +99,11 @@ export function CourseStudentsView({
 
   // Categorize enrollments strictly from real data
   const enrolledStudents = useMemo(() => {
-    return localEnrollments.filter((e) => e.status === 'confirmada' || e.status === 'completada');
+    return localEnrollments.filter((e) => e.status === 'confirmada' || e.status === 'aprobada' || e.status === 'completada');
   }, [localEnrollments]);
 
   const applicantStudents = useMemo(() => {
-    return localEnrollments.filter((e) => e.status === 'pendiente' || e.status === 'lista_espera');
+    return localEnrollments.filter((e) => e.status === 'pendiente');
   }, [localEnrollments]);
 
   const inactiveStudents = useMemo(() => {

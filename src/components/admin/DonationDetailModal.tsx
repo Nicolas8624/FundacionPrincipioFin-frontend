@@ -61,15 +61,17 @@ export function DonationDetailModal({
           style: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
           icon: CheckCircle2,
         };
+      case 'contactado':
       case 'en_contacto':
         return {
-          label: 'En Contacto / Negociación',
+          label: 'Contactado / En Seguimiento',
           style: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
           icon: Hourglass,
         };
+      case 'cancelada':
       case 'descartada':
         return {
-          label: 'Descartada / No Concretada',
+          label: 'Cancelada / No Concretada',
           style: 'bg-rose-500/15 border-rose-500/30 text-rose-400',
           icon: PackageX,
         };

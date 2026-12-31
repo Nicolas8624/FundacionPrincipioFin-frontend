@@ -69,18 +69,36 @@ export function StudentSettingsClient({ initialProfile }: StudentSettingsClientP
     setProfileSuccess(false);
 
     const supabase = createBrowserClient();
-    const { error } = await supabase
+    const basePayload = {
+      full_name: fullName.trim(),
+      phone: phone.trim(),
+      document_type: documentType,
+      document_number: documentNumber.trim(),
+      locality: locality.trim(),
+      updated_at: new Date().toISOString(),
+    };
+
+    let { error } = await supabase
       .from('profiles')
       .update({
-        full_name: fullName.trim(),
-        phone: phone.trim(),
-        document_type: documentType,
-        document_number: documentNumber.trim(),
-        locality: locality.trim(),
+        ...basePayload,
         birth_date: birthDate || null,
-        updated_at: new Date().toISOString(),
       })
       .eq('id', profile.id);
+
+    const errMsg = `${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`.toLowerCase();
+    const isMissingBirthDate =
+      error &&
+      (error.code === 'PGRST204' || error.code === '42703' || errMsg.includes('schema cache') || errMsg.includes('does not exist')) &&
+      errMsg.includes('birth_date');
+
+    if (isMissingBirthDate) {
+      const retry = await supabase
+        .from('profiles')
+        .update(basePayload)
+        .eq('id', profile.id);
+      error = retry.error;
+    }
 
     setSavingProfile(false);
 

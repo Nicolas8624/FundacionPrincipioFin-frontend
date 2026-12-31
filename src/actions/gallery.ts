@@ -64,11 +64,15 @@ export async function getGalleryItems(section?: string) {
 
 export async function createGalleryItem(formData: FormData) {
   try {
-    const title = formData.get('title') as string;
-    const section = formData.get('section') as string;
-    const type = formData.get('type') as string; // 'image' | 'video'
-    const fileUrl = formData.get('fileUrl') as string;
-    
+    const title = (formData.get('title') as string | null)?.trim() || '';
+    const section = (formData.get('section') as string | null)?.trim() || '';
+    const type = (formData.get('type') as string | null)?.trim() || ''; // 'image' | 'video'
+    const fileUrl = (formData.get('fileUrl') as string | null)?.trim() || '';
+
+    if (!title || !section || !type) {
+      return { success: false, error: 'El título, la sección y el tipo son obligatorios.' };
+    }
+
     const supabase = await createServerClient();
     const { error } = await supabase.from('gallery_items').insert({
       title,
@@ -76,44 +80,58 @@ export async function createGalleryItem(formData: FormData) {
       type,
       url: fileUrl || 'https://via.placeholder.com/800x600?text=Nueva+Imagen'
     });
-    
+
     if (error) {
-       console.log("Mocking successful upload as fallback:", error.message);
+      console.error('Error al crear elemento en galería:', error);
+      return { success: false, error: error.message };
     }
 
     revalidatePath('/admin/galeria');
     revalidatePath('/quienes-somos');
     revalidatePath('/propiedad-horizontal');
     revalidatePath('/programas');
-    
+
     return { success: true };
   } catch (err: any) {
-    return { success: false, error: err.message };
+    return { success: false, error: err?.message || 'Error inesperado al crear el elemento.' };
   }
 }
 
 export async function deleteGalleryItem(id: string) {
   try {
+    if (!id) {
+      return { success: false, error: 'ID de elemento no proporcionado.' };
+    }
+
     const supabase = await createServerClient();
-    await supabase.from('gallery_items').delete().eq('id', id);
-    
+    const { error } = await supabase.from('gallery_items').delete().eq('id', id);
+
+    if (error) {
+      console.error('Error al eliminar elemento de galería:', error);
+      return { success: false, error: error.message };
+    }
+
     revalidatePath('/admin/galeria');
     revalidatePath('/quienes-somos');
     revalidatePath('/propiedad-horizontal');
     revalidatePath('/programas');
     return { success: true };
   } catch (err: any) {
-    return { success: false, error: err.message };
+    return { success: false, error: err?.message || 'Error inesperado al eliminar el elemento.' };
   }
 }
 
 export async function updateGalleryItem(id: string, formData: FormData) {
   try {
-    const title = formData.get('title') as string;
-    const section = formData.get('section') as string;
-    const type = formData.get('type') as string;
-    const fileUrl = formData.get('fileUrl') as string;
-    
+    const title = (formData.get('title') as string | null)?.trim() || '';
+    const section = (formData.get('section') as string | null)?.trim() || '';
+    const type = (formData.get('type') as string | null)?.trim() || '';
+    const fileUrl = (formData.get('fileUrl') as string | null)?.trim() || '';
+
+    if (!id || !title || !section || !type) {
+      return { success: false, error: 'Faltan datos obligatorios para actualizar el elemento.' };
+    }
+
     const supabase = await createServerClient();
     const { error } = await supabase.from('gallery_items').update({
       title,
@@ -121,18 +139,19 @@ export async function updateGalleryItem(id: string, formData: FormData) {
       type,
       ...(fileUrl ? { url: fileUrl } : {})
     }).eq('id', id);
-    
+
     if (error) {
-       console.log("Mocking successful update as fallback:", error.message);
+      console.error('Error al actualizar elemento de galería:', error);
+      return { success: false, error: error.message };
     }
 
     revalidatePath('/admin/galeria');
     revalidatePath('/quienes-somos');
     revalidatePath('/propiedad-horizontal');
     revalidatePath('/programas');
-    
+
     return { success: true };
   } catch (err: any) {
-    return { success: false, error: err.message };
+    return { success: false, error: err?.message || 'Error inesperado al actualizar el elemento.' };
   }
 }

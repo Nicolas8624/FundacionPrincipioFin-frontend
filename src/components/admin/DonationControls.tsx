@@ -77,9 +77,9 @@ export function DonationControls({ currentQuery, currentType, currentStatus }: D
           >
             <option value="">Todos los estados</option>
             <option value="nueva">Nueva</option>
-            <option value="en_contacto">En Contacto</option>
+            <option value="contactado">Contactado</option>
             <option value="concretada">Concretada</option>
-            <option value="descartada">Descartada</option>
+            <option value="cancelada">Cancelada</option>
           </select>
         </div>
       </div>

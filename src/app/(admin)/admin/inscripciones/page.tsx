@@ -38,8 +38,8 @@ export default async function AdminInscripcionesPage({ searchParams }: { searchP
   const { data: statsData } = await supabase.from('course_enrollments').select('status');
   const totalInscritos = statsData?.length || 0;
   const pendientes = statsData?.filter(e => e.status === 'pendiente').length || 0;
-  const aprobadas = statsData?.filter(e => e.status === 'confirmada' || e.status === 'completada').length || 0;
-  const listaEspera = statsData?.filter(e => e.status === 'lista_espera').length || 0;
+  const aprobadas = statsData?.filter(e => e.status === 'confirmada' || e.status === 'aprobada' || e.status === 'completada').length || 0;
+  const completadas = statsData?.filter(e => e.status === 'completada').length || 0;
 
   // 4. Aplicar paginación a la tabla principal
   let query = supabase
@@ -133,17 +133,17 @@ export default async function AdminInscripcionesPage({ searchParams }: { searchP
 
         <div className="p-4 sm:p-6 rounded-2xl bg-[#0A0A0E]/60 backdrop-blur-xl border border-[#262629] hover:border-[#D4AF37]/30 transition-colors relative overflow-hidden flex flex-col justify-between min-h-[140px]">
           <div className="flex justify-between items-start">
-            <h3 className="text-[10px] font-montserrat uppercase tracking-widest text-[#99907c]">Lista de Espera</h3>
+            <h3 className="text-[10px] font-montserrat uppercase tracking-widest text-[#99907c]">Completadas</h3>
             <div className="w-8 h-8 rounded-lg bg-[#262629] flex items-center justify-center text-[#e4e1e7]">
               <Hourglass className="w-4 h-4" />
             </div>
           </div>
           <div>
             <div className="flex items-end gap-3 mb-1">
-              <p className="text-4xl sm:text-5xl font-semibold text-white">{listaEspera}</p>
-              <span className="text-[#99907c] text-[10px] font-medium border border-[#262629] px-2 py-1 rounded-full mb-1.5">En reserva</span>
+              <p className="text-4xl sm:text-5xl font-semibold text-white">{completadas}</p>
+              <span className="text-[#99907c] text-[10px] font-medium border border-[#262629] px-2 py-1 rounded-full mb-1.5">Finalizados</span>
             </div>
-            <p className="text-xs text-[#99907c]">Para apertura de cohortes</p>
+            <p className="text-xs text-[#99907c]">Ciclos culminados oficialmente</p>
           </div>
         </div>
       </div>
@@ -184,9 +184,9 @@ export default async function AdminInscripcionesPage({ searchParams }: { searchP
                 const tipoCupo = (enrollment.cupo_type || 'Cupo Regular').toUpperCase();
                 
                 const getStatusStyle = (status: string) => {
-                  if (status === 'confirmada') return 'border-[#D4AF37] text-[#D4AF37] bg-[#D4AF37]/10';
+                  if (status === 'confirmada' || status === 'aprobada') return 'border-[#D4AF37] text-[#D4AF37] bg-[#D4AF37]/10';
                   if (status === 'pendiente') return 'border-[#D4AF37] text-[#D4AF37]';
-                  if (status === 'lista_espera') return 'border-[#e4e1e7] text-[#e4e1e7]';
+                  if (status === 'completada') return 'border-[#e4e1e7] text-[#e4e1e7]';
                   return 'border-[#262629] text-[#99907c]';
                 };
 

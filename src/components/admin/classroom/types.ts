@@ -45,7 +45,7 @@ export interface ClassroomAssignment {
 export type EnrollmentStatus =
   | 'pendiente'
   | 'confirmada'
-  | 'lista_espera'
+  | 'aprobada'
   | 'rechazada'
   | 'cancelada'
   | 'completada';
@@ -110,8 +110,8 @@ export interface ClassroomSubmission {
 // Utilidades
 // ---------------------------------------------------------------------
 
-export const ACTIVE_ENROLLMENT_STATUSES: EnrollmentStatus[] = ['confirmada', 'completada'];
-export const APPLICANT_STATUSES: EnrollmentStatus[] = ['pendiente', 'lista_espera'];
+export const ACTIVE_ENROLLMENT_STATUSES: EnrollmentStatus[] = ['confirmada', 'aprobada', 'completada'];
+export const APPLICANT_STATUSES: EnrollmentStatus[] = ['pendiente'];
 export const INACTIVE_STATUSES: EnrollmentStatus[] = ['cancelada', 'rechazada'];
 
 export const CERT_MIN_GRADE = 3.5;

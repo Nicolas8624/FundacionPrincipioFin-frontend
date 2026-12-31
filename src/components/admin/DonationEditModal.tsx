@@ -100,9 +100,9 @@ export function DonationEditModal({ isOpen, onClose, request }: DonationEditModa
                 <label className="text-xs sm:text-sm font-medium text-[#d0c5af]">Estado de Donación <span className="text-[#ffb4ab]">*</span></label>
                 <select required name="status" defaultValue={request.status} className="w-full bg-[#0A0A0E] border border-[#262629] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none transition-colors appearance-none">
                   <option value="nueva">Nueva (Sin contactar)</option>
-                  <option value="en_contacto">En Contacto (Negociando)</option>
+                  <option value="contactado">Contactado (En seguimiento)</option>
                   <option value="concretada">Concretada (Donación recibida)</option>
-                  <option value="descartada">Descartada</option>
+                  <option value="cancelada">Cancelada</option>
                 </select>
               </div>
 

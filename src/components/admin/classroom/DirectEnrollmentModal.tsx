@@ -39,24 +39,26 @@ export function DirectEnrollmentModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !documentNumber) return;
+    if (!fullName.trim() || !documentNumber.trim()) return;
+    const emailTrimmed = email.trim().toLowerCase();
+    if (!emailTrimmed) {
+      setError('El correo electrónico es obligatorio.');
+      return;
+    }
     setIsSubmitting(true);
     setError(null);
 
     try {
       const supabase = createBrowserClient();
-      const emailTrimmed = email.trim() || null;
 
       let matchedUserId: string | null = null;
-      if (emailTrimmed) {
-        const { data: matchedProfile } = await supabase
-          .from('profiles')
-          .select('id')
-          .ilike('email', emailTrimmed)
-          .maybeSingle();
-        if (matchedProfile?.id) {
-          matchedUserId = matchedProfile.id;
-        }
+      const { data: matchedProfile } = await supabase
+        .from('profiles')
+        .select('id')
+        .ilike('email', emailTrimmed)
+        .maybeSingle();
+      if (matchedProfile?.id) {
+        matchedUserId = matchedProfile.id;
       }
 
       const { data: insertedData, error: insertError } = await supabase
@@ -187,10 +189,11 @@ export function DirectEnrollmentModal({
           <div className="space-y-1.5">
             <label className="text-[11px] font-montserrat uppercase tracking-wider text-[#99907c] flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 text-[#D4AF37]" />
-              Correo Electrónico
+              Correo Electrónico *
             </label>
             <input 
               type="email"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="estudiante@ejemplo.org"
