@@ -31,7 +31,7 @@ export interface DonationItem {
   phone?: string | null;
   email: string;
   message?: string | null;
-  status: 'nueva' | 'en_contacto' | 'concretada' | 'descartada' | string;
+  status: 'nueva' | 'contactado' | 'concretada' | 'cancelada' | string;
   amount_cop?: number | null;
   admin_notes?: string | null;
   created_at: string;
@@ -309,9 +309,17 @@ export function StudentDonationsClient({ initialDonations, userProfile }: Studen
                       <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-montserrat font-bold uppercase ${
                         item.status === 'concretada'
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                          : item.status === 'cancelada' || item.status === 'descartada'
+                          ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
                           : 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30'
                       }`}>
-                        {item.status === 'concretada' ? 'Concretada y Certificada' : 'En Coordinación'}
+                        {item.status === 'concretada'
+                          ? 'Concretada y Certificada'
+                          : item.status === 'cancelada' || item.status === 'descartada'
+                          ? 'Cancelada'
+                          : item.status === 'contactado' || item.status === 'en_contacto'
+                          ? 'Contactado'
+                          : 'En Coordinación'}
                       </span>
                     </div>
 

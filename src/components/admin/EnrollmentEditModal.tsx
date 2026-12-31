@@ -101,7 +101,7 @@ export function EnrollmentEditModal({ isOpen, onClose, enrollment }: EnrollmentE
               <select required name="status" defaultValue={enrollment.status} className="w-full bg-[#0A0A0E] border border-[#262629] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none transition-colors appearance-none">
                 <option value="pendiente">Pendiente (Documentación por revisar)</option>
                 <option value="confirmada">Confirmada / Aprobada Oficial (Cupo Asignado)</option>
-                <option value="lista_espera">Lista de Espera</option>
+                <option value="aprobada">Aprobada</option>
                 <option value="rechazada">Rechazada (No cumple requisitos)</option>
                 <option value="cancelada">Cancelada (Por el estudiante)</option>
                 <option value="completada">Completada (Finalizó el curso)</option>

@@ -59,6 +59,7 @@ export function EnrollmentDetailModal({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'confirmada':
+      case 'aprobada':
         return {
           label: 'Aprobada / Confirmada',
           style: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
@@ -69,12 +70,6 @@ export function EnrollmentDetailModal({
           label: 'Pendiente de Revisión',
           style: 'bg-[#D4AF37]/15 border-[#D4AF37]/40 text-[#D4AF37]',
           icon: Clock,
-        };
-      case 'lista_espera':
-        return {
-          label: 'En Lista de Espera',
-          style: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
-          icon: Hourglass,
         };
       case 'rechazada':
       case 'cancelada':

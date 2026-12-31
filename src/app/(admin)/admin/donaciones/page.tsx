@@ -83,14 +83,14 @@ export default function AdminDonacionesPage() {
     if (currentStatus === 'nueva' || !don.status) {
       const { error } = await supabase
         .from('donation_requests')
-        .update({ status: 'en_contacto' })
+        .update({ status: 'contactado' })
         .eq('id', don.id);
 
       if (!error) {
         setDonations((prev) =>
-          prev.map((d) => (d.id === don.id ? { ...d, status: 'en_contacto' } : d))
+          prev.map((d) => (d.id === don.id ? { ...d, status: 'contactado' } : d))
         );
-        setSelectedDonation((prev) => (prev ? { ...prev, status: 'en_contacto' } : null));
+        setSelectedDonation((prev) => (prev ? { ...prev, status: 'contactado' } : null));
       } else {
         console.warn('No se pudo actualizar estado de donación:', error.message);
       }
@@ -174,10 +174,10 @@ export default function AdminDonacionesPage() {
         </span>
       );
     }
-    if (status === 'en_contacto') {
+    if (status === 'contactado') {
       return (
         <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider border border-blue-400 text-blue-400 bg-blue-500/10">
-          EN CONTACTO
+          CONTACTADO
         </span>
       );
     }
@@ -188,10 +188,10 @@ export default function AdminDonacionesPage() {
         </span>
       );
     }
-    if (status === 'descartada') {
+    if (status === 'cancelada') {
       return (
         <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider border border-red-400 text-red-400 bg-red-500/10">
-          DESCARTADA
+          CANCELADA
         </span>
       );
     }
@@ -467,14 +467,14 @@ export default function AdminDonacionesPage() {
               </span>
               <div className="flex flex-wrap gap-2">
                 <button
-                  onClick={() => handleUpdateStatus(selectedDonation.id, 'en_contacto')}
+                  onClick={() => handleUpdateStatus(selectedDonation.id, 'contactado')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    selectedDonation.status === 'en_contacto' 
+                    selectedDonation.status === 'contactado' 
                       ? 'bg-blue-500 text-white' 
                       : 'bg-space-card border border-space-border text-gray-300 hover:text-white'
                   }`}
                 >
-                  En Contacto
+                  Contactado
                 </button>
                 <button
                   onClick={() => handleUpdateStatus(selectedDonation.id, 'concretada')}
@@ -487,14 +487,14 @@ export default function AdminDonacionesPage() {
                   Concretada
                 </button>
                 <button
-                  onClick={() => handleUpdateStatus(selectedDonation.id, 'descartada')}
+                  onClick={() => handleUpdateStatus(selectedDonation.id, 'cancelada')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    selectedDonation.status === 'descartada' 
+                    selectedDonation.status === 'cancelada' 
                       ? 'bg-red-600 text-white' 
                       : 'bg-space-card border border-space-border text-gray-300 hover:text-white'
                   }`}
                 >
-                  Descartada
+                  Cancelada
                 </button>
               </div>
             </div>

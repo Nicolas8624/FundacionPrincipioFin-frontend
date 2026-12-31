@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Award, ArrowLeft, Download } from 'lucide-react';
+import { Award, ArrowLeft, Clock } from 'lucide-react';
 import { createServerClient } from '@/services/supabase/server';
 import { redirect } from 'next/navigation';
 
@@ -82,13 +82,20 @@ export default async function CertificadosPage() {
                   </div>
                 </div>
 
-                <a
-                  href={`/api/certificates/${cert.id}`}
-                  className="self-end inline-flex items-center gap-2 bg-[#D4AF37] hover:bg-[#F5D77A] text-[#0A0A0E] px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider font-montserrat transition-all"
-                >
-                  <Download className="w-4 h-4" />
-                  Descargar PDF
-                </a>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#262629]">
+                  <span className="text-[11px] text-[#99907c]">
+                    Descarga automática PDF en mantenimiento temporal.
+                  </span>
+                  <button
+                    type="button"
+                    disabled
+                    title="La descarga directa en PDF estará disponible próximamente"
+                    className="self-end sm:self-auto inline-flex items-center gap-2 bg-[#1b1b1f] border border-[#262629] text-[#99907c] px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider font-montserrat opacity-70 cursor-not-allowed"
+                  >
+                    <Clock className="w-4 h-4 text-[#D4AF37]" />
+                    PDF Próximamente
+                  </button>
+                </div>
               </div>
             );
           })}

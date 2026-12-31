@@ -31,7 +31,13 @@ export function EnrollmentCreateModal({ isOpen, onClose, courses }: EnrollmentCr
     
     const formData = new FormData(e.currentTarget);
     
-    const emailVal = (formData.get('email') as string)?.trim() || null;
+    const emailVal = (formData.get('email') as string)?.trim().toLowerCase() || '';
+
+    if (!emailVal) {
+      setError('El correo electrónico es obligatorio.');
+      setLoading(false);
+      return;
+    }
 
     const supabase = createBrowserClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -39,24 +45,22 @@ export function EnrollmentCreateModal({ isOpen, onClose, courses }: EnrollmentCr
     );
 
     let matchedUserId: string | null = null;
-    if (emailVal) {
-      const { data: matchedProfile } = await supabase
-        .from('profiles')
-        .select('id')
-        .ilike('email', emailVal)
-        .maybeSingle();
-      if (matchedProfile?.id) {
-        matchedUserId = matchedProfile.id;
-      }
+    const { data: matchedProfile } = await supabase
+      .from('profiles')
+      .select('id')
+      .ilike('email', emailVal)
+      .maybeSingle();
+    if (matchedProfile?.id) {
+      matchedUserId = matchedProfile.id;
     }
 
     const enrollmentData = {
       course_id: formData.get('course_id'),
       user_id: matchedUserId,
-      full_name: formData.get('full_name'),
+      full_name: (formData.get('full_name') as string)?.trim(),
       document_type: formData.get('document_type'),
-      document_number: formData.get('document_number'),
-      phone: formData.get('phone'),
+      document_number: (formData.get('document_number') as string)?.trim(),
+      phone: (formData.get('phone') as string)?.trim(),
       email: emailVal,
       status: formData.get('status'),
       admin_notes: formData.get('admin_notes'),
@@ -136,8 +140,8 @@ export function EnrollmentCreateModal({ isOpen, onClose, courses }: EnrollmentCr
               </div>
 
               <div className="space-y-1.5 sm:space-y-2">
-                <label className="text-xs sm:text-sm font-medium text-[#d0c5af]">Correo Electrónico</label>
-                <input type="email" name="email" placeholder="Opcional" className="w-full bg-[#0A0A0E] border border-[#262629] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none transition-colors" />
+                <label className="text-xs sm:text-sm font-medium text-[#d0c5af]">Correo Electrónico <span className="text-[#ffb4ab]">*</span></label>
+                <input required type="email" name="email" placeholder="correo@ejemplo.com" className="w-full bg-[#0A0A0E] border border-[#262629] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none transition-colors" />
               </div>
 
               <div className="space-y-1.5 sm:space-y-2">
@@ -150,7 +154,7 @@ export function EnrollmentCreateModal({ isOpen, onClose, courses }: EnrollmentCr
                 <select required name="status" defaultValue="confirmada" className="w-full bg-[#0A0A0E] border border-[#262629] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-[#D4AF37] focus:outline-none transition-colors appearance-none">
                   <option value="confirmada">Confirmada / Aprobada Oficial</option>
                   <option value="pendiente">Pendiente</option>
-                  <option value="lista_espera">Lista de Espera</option>
+                  <option value="aprobada">Aprobada</option>
                 </select>
               </div>
 
